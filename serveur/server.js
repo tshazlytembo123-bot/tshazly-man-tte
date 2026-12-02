@@ -1,6 +1,4 @@
-
 // server.js : contrôleur Node.js / Express + base PostgreSQL « butsd »
-//
 //   npm install          (une seule fois)
 //   npm run init         (crée la base si besoin et recharge donnees/schema.sql + donnees/donnees.sql)
 //   npm start            (démarre http://localhost:3000)
