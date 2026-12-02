@@ -78,6 +78,7 @@ erDiagram
   SEMESTRE ||--o{ ACTIVITE_PEDAGOGIQUE : "contient"
   MODULE ||--o{ NOTE : "est évalué par"
   APPRENTISSAGE_CRITIQUE ||--o{ PREUVE : "est prouvé par"
+  APPRENTISSAGE_CRITIQUE ||--o{ SAE : "contient"
   PROJET }o--o{ TECHNOLOGIE : "utilise (PROJET_TECHNOLOGIE)"
 ```
 
