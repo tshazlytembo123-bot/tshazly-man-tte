@@ -8,7 +8,7 @@
 -- 1. Nettoyage (ordre sans importance grâce à CASCADE)
 DROP VIEW  IF EXISTS v_kpi_accueil, v_volume_horaire, v_moyenne_semestre, v_notes_tranche, v_notes_detail CASCADE;
 DROP TABLE IF EXISTS PREUVE, NOTE, MODULE, ACTIVITE_PEDAGOGIQUE, APPRENTISSAGE_CRITIQUE,
-                     PROJET_TECHNOLOGIE, PROJET, TECHNOLOGIE, DOCUMENT, SEMESTRE, ANNEE, COMPETENCE CASCADE;
+                     PROJET_TECHNOLOGIE, PROJET, TECHNOLOGIE, DOCUMENT, SEMESTRE, ANNEE, COMPETENCE, QUIZ CASCADE;
 
 -- 2. Parcours BUT Science des Données ------------------------
 
