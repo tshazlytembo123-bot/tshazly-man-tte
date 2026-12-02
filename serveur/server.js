@@ -66,11 +66,11 @@ async function ensureDatabase() {
   try {
     const result = await client.query("SELECT 1 FROM pg_database WHERE datname = $1", [DB_NAME]);
     if (result.rowCount === 0) {
-      console.log(`🛠️  Base '${DB_NAME}' inexistante, création en cours...`);
+      console.log(`  Base '${DB_NAME}' inexistante, création en cours...`);
       await client.query(`CREATE DATABASE "${DB_NAME}"`); // nom validé plus haut
-      console.log(`✅ Base '${DB_NAME}' créée.`);
+      console.log(` Base '${DB_NAME}' créée.`);
     } else {
-      console.log(`ℹ️  Base '${DB_NAME}' déjà existante.`);
+      console.log(`  Base '${DB_NAME}' déjà existante.`);
     }
   } finally {
     await client.end();
@@ -129,7 +129,7 @@ async function schemaPresent(pool) {
   if (rows[0].t === null) return false;
   const manque = await elementsManquants(pool);
   if (manque.length > 0) {
-    console.log(`⚠️  Base obsolète ou incomplète (manque : ${manque.join(", ")}), rechargement automatique...`);
+    console.log(`  Base obsolète ou incomplète (manque : ${manque.join(", ")}), rechargement automatique...`);
     return false;
   }
   return true;
@@ -142,7 +142,7 @@ async function initTables(pool) {
     await client.query("BEGIN");
     await client.query(sql);
     await client.query("COMMIT");
-    console.log("✅ Tables, vues et données initialisées (schema.sql + donnees.sql)");
+    console.log(" Tables, vues et données initialisées (schema.sql + donnees.sql)");
   } catch (err) {
     await client.query("ROLLBACK");
     throw err;
@@ -217,14 +217,14 @@ async function startServer() {
     if (reset || !(await schemaPresent(pool))) {
       await initTables(pool);
     } else {
-      console.log("ℹ️  Schéma déjà présent (utiliser `npm run init` pour le recharger).");
+      console.log("  Schéma déjà présent (utiliser `npm run init` pour le recharger).");
     }
     if (initSeulement) {
       await pool.end();
       return;
     }
   } catch (err) {
-    console.error("❌ Impossible de préparer la base PostgreSQL :", err.message);
+    console.error(" Impossible de préparer la base PostgreSQL :", err.message);
     console.error("   Vérifier que PostgreSQL est lancé et que DB_HOST / DB_USER / DB_PASSWORD (ou DATABASE_URL) sont corrects.");
     if (pool) await pool.end().catch(() => {});
     process.exitCode = 1;
@@ -534,10 +534,10 @@ async function startServer() {
   });
 
   const serveur = app.listen(PORT, () => {
-    console.log(`🌐 Serveur en ligne sur http://localhost:${PORT}`);
+    console.log(` Serveur en ligne sur http://localhost:${PORT}`);
   });
   serveur.on("error", (err) => {
-    console.error(err.code === "EADDRINUSE" ? `❌ Le port ${PORT} est déjà utilisé (changer PORT).` : err);
+    console.error(err.code === "EADDRINUSE" ? ` Le port ${PORT} est déjà utilisé (changer PORT).` : err);
     process.exitCode = 1;
   });
 
