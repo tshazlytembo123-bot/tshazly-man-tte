@@ -44,7 +44,10 @@ Début du projet → Choix des données → Maquette terminée → Première ver
 - Suppression des doublons et des anciennes versions (CSV et scripts Python jamais livrés, copies des pages, des maquettes et du README)
 - Le site charge toutes ses données depuis l'API ; le volume horaire vient désormais des activités pédagogiques réelles
 - Documents personnels déplacés dans `prive/`, non publié
-
+## semaine 02/12/2026
+-rajout de la partie quiz dans ma base des données 
+- correction de la partie visualisation de la maquette à travers la partie client
+- ensuite correction de l'index qui ressemble à ma maquette 
 ### Prochaines étapes
 - Saisir mes notes, les statuts de validation des semestres et le niveau de chaque technologie dans `donnees/donnees.sql`
 - Compléter les projets (objectif, données, difficultés, lien du code)
