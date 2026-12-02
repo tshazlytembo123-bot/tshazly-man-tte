@@ -1,7 +1,5 @@
--- ============================================================
 -- donnees.sql : données de la base « butsd » (exécuté après schema.sql)
--- Pour modifier une donnée : éditer ce fichier puis lancer `npm run init`.
--- ============================================================
+-- Pour modifier une donnée : éditer ce fichier puis lancer `npm run init`. 
 
 -- Compétences ------------------------------------------------
 INSERT INTO COMPETENCE (id_competence, nom_court, intitule, description, description_courte) VALUES
