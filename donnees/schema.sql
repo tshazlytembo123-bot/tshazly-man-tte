@@ -132,6 +132,7 @@ JOIN SEMESTRE s ON s.num  = m.semestre
 WHERE n.statut <> 'a_completer';
 
 -- Tranche de chaque note (histogramme : <8, 8-10, 10-12, 12-14, >14)
+
 CREATE VIEW v_notes_tranche AS
 SELECT *,
   CASE WHEN note < 8  THEN '<8'
@@ -142,6 +143,7 @@ SELECT *,
 FROM v_notes_detail;
 
 -- Moyenne pondérée par semestre (courbe de progression)
+
 CREATE VIEW v_moyenne_semestre AS
 SELECT semestre, semestre_num,
        ROUND(SUM(note * coefficient) / SUM(coefficient), 2) AS moyenne,
@@ -150,6 +152,7 @@ FROM v_notes_detail
 GROUP BY semestre, semestre_num;
 
 -- Volume horaire par compétence et par année de BUT (graphique en barres)
+
 CREATE VIEW v_volume_horaire AS
 SELECT s.id_annee, s.num AS semestre_num, a.id_competence, SUM(a.heure)::INT AS heures
 FROM ACTIVITE_PEDAGOGIQUE a
@@ -157,6 +160,7 @@ JOIN SEMESTRE s ON s.num = a.semestre
 GROUP BY s.id_annee, s.num, a.id_competence;
 
 -- Les quatre compteurs de la page d'accueil
+
 CREATE VIEW v_kpi_accueil AS
 SELECT
   (SELECT COALESCE(SUM(heure), 0) FROM ACTIVITE_PEDAGOGIQUE)::INT                    AS heures_formation,
