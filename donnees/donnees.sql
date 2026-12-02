@@ -2,6 +2,7 @@
 -- Pour modifier une donnée : éditer ce fichier puis lancer `npm run init`. 
 
 -- Compétences ------------------------------------------------
+
 INSERT INTO COMPETENCE (id_competence, nom_court, intitule, description, description_courte) VALUES
 ('C1', 'Traiter', 'Traiter des données à des fins décisionnelles', 'En intervenant à toutes les étapes du cycle de vie de la donnée (insertion, modification, extraction, suppression)
 En utilisant le modèle de données adapté aux besoins
@@ -28,6 +29,7 @@ En intervenant à différents niveaux de la chaîne décisionnelle
 En utilisant des méthodes de développement logiciel', 'Concevoir et réaliser des solutions de visualisation et de reporting automatisées.');
 
 -- Années ------------------------------------------------------
+
 INSERT INTO ANNEE (id_annee, intitule) VALUES
 ('BUT1', 'Traiter des données structurées / Mettre en œuvre une analyse descriptive / Contextualiser et présenter les données'),
 ('BUT2', 'Automatiser le traitement de données multidimensionnelles / Mettre en œuvre une analyse exploratoire / Restituer et argumenter ses résultats / Développer un composant d’une solution décisionnelle'),
@@ -43,6 +45,7 @@ INSERT INTO SEMESTRE (num, id_annee, annee_universitaire, heures_enseignement_na
 (6, 'BUT3', '2026-2027', 150, 80, 12, 16, 'a_venir', NULL, NULL);
 
 -- Apprentissages critiques (54) -------------------------------
+
 INSERT INTO APPRENTISSAGE_CRITIQUE (id_ac, id_annee, id_competence, niveau, intitule_niveau, libelle_court, intitule) VALUES
 ('AC11.01', 'BUT1', 'C1', 1, 'Traiter des données structurées', 'Interpréter correctement le besoin du client', 'Correctement interpréter et prendre en compte le besoin du commanditaire ou du client'),
 ('AC11.02', 'BUT1', 'C1', 1, 'Traiter des données structurées', 'Respecter les formalismes de notation', 'Respecter les formalismes de notation'),
@@ -100,6 +103,7 @@ INSERT INTO APPRENTISSAGE_CRITIQUE (id_ac, id_annee, id_competence, niveau, inti
 ('AC34.04VCOD', 'BUT3', 'C4', 2, 'Participer au déploiement d''une solution décisionnelle', 'Utiliser un gestionnaire de versions de code', 'Apprécier l’intérêt de l’utilisation d’un gestionnaire de versions de code');
 
 -- Preuves (images à déposer dans preuves/) --------------------
+
 INSERT INTO PREUVE (id_ac, fichier) VALUES
 ('AC11.01', '1043.png'),
 ('AC11.02', '2032.png'),
@@ -112,6 +116,7 @@ INSERT INTO PREUVE (id_ac, fichier) VALUES
 ('AC21.03', '2012.png');
 
 -- Activités pédagogiques : volume horaire réel par compétence --
+
 INSERT INTO ACTIVITE_PEDAGOGIQUE (semestre, heure, skill, id_competence) VALUES
 (1, 15, 'Etude données envt ent & éco (intro marketing)', 'C3'),
 (1, 22, 'Base de données relationnelles 1', 'C1'),
@@ -369,6 +374,7 @@ INSERT INTO ACTIVITE_PEDAGOGIQUE (semestre, heure, skill, id_competence) VALUES
 (6, 7, 'Classification automatique (renforcements)', 'C2');
 
 -- Modules (ressources, SAÉ, stages) ---------------------------
+
 INSERT INTO MODULE (code, semestre, type, intitule, id_competence, statut) VALUES
 ('SAE1.01', 1, 'sae', 'Reporting à partir de données stockées dans un SGBD relationnel', 'C1', 'a_valider'),
 ('SAE1.02', 1, 'sae', 'Écriture et lecture de fichiers de données', 'C1', 'a_valider'),
@@ -454,6 +460,7 @@ INSERT INTO MODULE (code, semestre, type, intitule, id_competence, statut) VALUE
 -- ('N001', 'R1.04', 15, 1, 'Moyenne du module', 'ok');
 
 -- Technologies (niveau de 1 à 5 à renseigner honnêtement : voir DICTIONNAIRE.md) --
+
 INSERT INTO TECHNOLOGIE (id, nom, famille, niveau, statut) VALUES
 ('T01', 'Python', 'Langages', NULL, 'a_valider'),
 ('T02', 'R', 'Langages', NULL, 'a_valider'),
@@ -473,6 +480,7 @@ INSERT INTO TECHNOLOGIE (id, nom, famille, niveau, statut) VALUES
 ('T16', 'PostgreSQL', 'Données', NULL, 'a_valider');
 
 -- Projets ------------------------------------------------------
+
 INSERT INTO PROJET (id, titre, description, categorie, objectif, donnees_utilisees, difficultes, lien_code, visuel, statut) VALUES
 ('P01', 'Site web de présentation de mes compétences', 'Site avec visualisations interactives de mes notes, de mon volume horaire par compétence et de mes projets.', 'Académique', 'Mettre en valeur mes compétences en science des données auprès d''employeurs et de formations.', 'Mes notes, mon volume horaire par compétence, mes projets et documents (base PostgreSQL de ce dépôt).', 'Une maquette qui change souvent et le temps disponible pour la construire.', 'https://github.com/tshazlytembo123-bot/tshazly-man-tte', NULL, 'ok'),
 ('P02', 'Classification supervisée par la méthode de l''individu le plus proche (1-NN)', 'Travail de classification supervisée réalisé avec R / RStudio dans le cadre du cours.', 'Académique', NULL, NULL, NULL, NULL, NULL, 'a_valider');
