@@ -1,9 +1,9 @@
--- ============================================================
+-- 
 -- schema.sql : structure de la base PostgreSQL « butsd »
 -- Tables, contraintes et vues utilisées par le serveur (serveur/server.js).
 -- Ce fichier est rejoué en entier par `npm run init` : il supprime puis recrée tout.
 -- Les données sont dans donnees.sql (exécuté juste après).
--- ============================================================
+-- 
 
 -- 1. Nettoyage (ordre sans importance grâce à CASCADE)
 DROP VIEW  IF EXISTS v_kpi_accueil, v_volume_horaire, v_moyenne_semestre, v_notes_tranche, v_notes_detail CASCADE;
