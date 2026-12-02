@@ -79,6 +79,7 @@ erDiagram
   MODULE ||--o{ NOTE : "est évalué par"
   APPRENTISSAGE_CRITIQUE ||--o{ PREUVE : "est prouvé par"
   APPRENTISSAGE_CRITIQUE ||--o{ SAE : "contient"
+  SAE ||--o{ PREUVE : "est prouvé par"
   PROJET }o--o{ TECHNOLOGIE : "utilise (PROJET_TECHNOLOGIE)"
 ```
 
