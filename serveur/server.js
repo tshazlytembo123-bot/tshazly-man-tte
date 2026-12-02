@@ -1,4 +1,4 @@
-// ============================================================
+
 // server.js : contrôleur Node.js / Express + base PostgreSQL « butsd »
 //
 //   npm install          (une seule fois)
@@ -7,7 +7,7 @@
 //
 // Au démarrage, la base est créée et remplie automatiquement si elle est vide.
 // Ajouter `--reset` (ou RESET_DB=1) force un rechargement complet.
-// ============================================================
+
 import express from "express";
 import fs from "fs";
 import path from "path";
@@ -19,9 +19,9 @@ const { Pool, Client } = pkg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RACINE = path.resolve(__dirname, "..");
 
-// ==============================
+
 // 1. Configuration (modifiable par variables d'environnement, voir .env.example)
-// ==============================
+
 const PORT = Number(process.env.PORT) || 3000;
 
 const DB_NAME = process.env.DB_NAME || "butsd";
@@ -55,9 +55,9 @@ const CONTACT = {
   github: process.env.CONTACT_GITHUB || "https://github.com/tshazlytembo123-bot"
 };
 
-// ==============================
+
 // 2. Créer la base si nécessaire
-// ==============================
+
 async function ensureDatabase() {
   if (UTILISE_URL) return;
 
@@ -77,12 +77,62 @@ async function ensureDatabase() {
   }
 }
 
-// ==============================
+
 // 3. Créer les tables et charger les données
-// ==============================
+
+// Tables / vues et colonnes dont les routes ont besoin. Si la base existante est plus ancienne que
+// schema.sql (table ou colonne manquante), les requêtes échouent en HTTP 500 : on la recharge alors.
+const SCHEMA_REQUIS = {
+  annee: ["id_annee", "intitule"],
+  competence: ["id_competence", "nom_court", "intitule", "description", "description_courte"],
+  semestre: ["num", "id_annee", "annee_universitaire", "heures_enseignement_nationales", "heures_projet_tutore_nationales",
+             "stage_semaines_min", "stage_semaines_max", "statut_validation", "moyenne_officielle", "commentaire"],
+  apprentissage_critique: ["id_ac", "id_annee", "id_competence", "niveau", "intitule_niveau", "libelle_court", "intitule"],
+  activite_pedagogique: ["num", "semestre", "heure", "skill", "id_competence"],
+  preuve: ["id_preuve", "id_ac", "fichier"],
+  module: ["code", "semestre", "type", "intitule", "id_competence", "statut"],
+  note: ["id", "code_module", "note", "coefficient", "libelle_evaluation", "statut"],
+  quiz: ["id", "question", "options", "reponse"],
+  technologie: ["id", "nom", "famille", "niveau", "statut"],
+  projet: ["id", "titre", "description", "categorie", "objectif", "donnees_utilisees", "difficultes", "lien_code", "visuel", "statut"],
+  projet_technologie: ["id_projet", "id_technologie"],
+  document: ["id", "titre", "type", "date", "fichier", "statut"],
+  v_notes_detail: ["id", "note", "coefficient", "libelle_evaluation", "module_code", "module", "module_type",
+                   "id_competence", "semestre_num", "semestre", "id_annee"],
+  v_notes_tranche: ["note", "coefficient", "module_code", "module", "semestre_num", "tranche"],
+  v_moyenne_semestre: ["semestre", "semestre_num", "moyenne", "nb_evaluations"],
+  v_volume_horaire: ["id_annee", "semestre_num", "id_competence", "heures"],
+  v_kpi_accueil: ["heures_formation", "moyenne_generale", "projets_realises", "semestres_valides"]
+};
+
+// Renvoie la liste de ce qui manque dans la base (tableau vide = schéma à jour)
+
+async function elementsManquants(pool) {
+  const { rows } = await pool.query(
+    "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public'");
+  const presentes = new Map();
+  for (const r of rows) {
+    if (!presentes.has(r.table_name)) presentes.set(r.table_name, new Set());
+    presentes.get(r.table_name).add(r.column_name);
+  }
+  const manque = [];
+  for (const [table, colonnes] of Object.entries(SCHEMA_REQUIS)) {
+    const existantes = presentes.get(table);
+    if (!existantes) { manque.push(table); continue; }
+    for (const c of colonnes) if (!existantes.has(c)) manque.push(`${table}.${c}`);
+  }
+  return manque;
+}
+
 async function schemaPresent(pool) {
   const { rows } = await pool.query("SELECT to_regclass('public.apprentissage_critique') AS t");
-  return rows[0].t !== null;
+  if (rows[0].t === null) return false;
+  const manque = await elementsManquants(pool);
+  if (manque.length > 0) {
+    console.log(`⚠️  Base obsolète ou incomplète (manque : ${manque.join(", ")}), rechargement automatique...`);
+    return false;
+  }
+  return true;
 }
 
 async function initTables(pool) {
@@ -101,9 +151,9 @@ async function initTables(pool) {
   }
 }
 
-// ==============================
+
 // 4. Outils pour les routes
-// ==============================
+
 class ErreurHttp extends Error {
   constructor(status, message) {
     super(message);
@@ -151,9 +201,9 @@ function parseListe(v, valeurs, nom) {
   return trouve;
 }
 
-// ==============================
+
 // 5. Démarrage du serveur
-// ==============================
+
 async function startServer() {
   const args = process.argv.slice(2);
   const initSeulement = args.includes("--init");
@@ -194,18 +244,21 @@ async function startServer() {
   const api = express.Router();
 
   // ---------- Santé ----------
+
   api.get("/sante", route(async (req, res) => {
     await pool.query("SELECT 1");
     res.json({ ok: true });
   }));
 
   // ---------- Années ----------
+
   api.get("/annees", route(async (req, res) => {
     const { rows } = await pool.query("SELECT id_annee, intitule FROM ANNEE ORDER BY id_annee");
     res.json(rows);
   }));
 
   // ---------- Compétences ----------
+
   api.get("/competences", route(async (req, res) => {
     const { rows } = await pool.query(`
       SELECT id_competence, nom_court, intitule, description, description_courte
@@ -214,6 +267,7 @@ async function startServer() {
   }));
 
   // Une compétence + ses apprentissages critiques + ses preuves (deux chemins : ancien et celui de l'architecture)
+
   api.get(["/competence/:id", "/competences/:id"], route(async (req, res) => {
     let id = null;
     try { id = parseCompetence(req.params.id); } catch { /* identifiant mal formé : traité comme introuvable */ }
@@ -241,6 +295,7 @@ async function startServer() {
   }));
 
   // ---------- Apprentissages critiques ----------
+
   api.get("/apprentissage_critique", route(async (req, res) => {
     const annee = parseAnnee(req.query.annee);
     const competence = parseCompetence(req.query.competence);
@@ -261,8 +316,10 @@ async function startServer() {
     res.json(rows[0]);
   }));
 
-  // ---------- Volume horaire ----------
+  // Volume horaire ----------
+
   // Total d'heures par compétence, filtrable par année de BUT (aussi disponible sous /volume-horaire)
+
   api.get(["/heures", "/volume-horaire"], route(async (req, res) => {
     const annee = parseAnnee(req.query.annee);
     const { rows } = await pool.query(`
@@ -278,6 +335,7 @@ async function startServer() {
   }));
 
   // Total d'heures par compétence et par semestre
+
   api.get("/heures/semestre", route(async (req, res) => {
     const { rows } = await pool.query(`
       SELECT a.semestre, c.id_competence, c.intitule, SUM(a.heure)::int AS total_heures
@@ -289,6 +347,7 @@ async function startServer() {
   }));
 
   // Détail des activités
+
   api.get("/activites", route(async (req, res) => {
     const competence = parseCompetence(req.query.competence);
     const semestre = parseSemestre(req.query.semestre);
@@ -302,14 +361,25 @@ async function startServer() {
     res.json(rows);
   }));
 
-  // ---------- Accueil ----------
+  //  Quiz et puzzle 
+
+  // Renvoie [{ id, question, options, reponse }] ; options = null pour un puzzle (réponse = mot attendu)
+
+  api.get("/quiz", route(async (req, res) => {
+    const { rows } = await pool.query("SELECT id, question, options, reponse FROM quiz ORDER BY id");
+    res.json(rows);
+  }));
+
+  // Accueil 
+
   api.get("/accueil", route(async (req, res) => {
     const kpi = await pool.query("SELECT * FROM v_kpi_accueil");
     const techs = await pool.query("SELECT id, nom, famille, niveau FROM TECHNOLOGIE WHERE statut <> 'a_completer' ORDER BY id");
     res.json({ compteurs: kpi.rows[0], technologies: techs.rows });
   }));
 
-  // ---------- Technologies ----------
+  //  Technologies 
+
   api.get("/technologies", route(async (req, res) => {
     const famille = parseListe(req.query.famille, FAMILLES, "famille");
     const { rows } = await pool.query(`
@@ -324,8 +394,10 @@ async function startServer() {
     res.json(rows);
   }));
 
-  // ---------- Notes ----------
+  //  Resultat 
+
   // Tout en une réponse : indicateurs, progression, distribution et notes par module (filtres semestre / module)
+
   api.get("/notes", route(async (req, res) => {
     const semestre = parseSemestre(req.query.semestre);
     const codeModule = estVide(req.query.module) ? null : String(req.query.module).trim();
@@ -361,7 +433,8 @@ async function startServer() {
     });
   }));
 
-  // ---------- Projets ----------
+  // Projets 
+
   const SQL_PROJETS = `
     SELECT p.id, p.titre, p.description, p.categorie, p.objectif, p.donnees_utilisees,
            p.difficultes, p.lien_code, p.visuel,
@@ -385,8 +458,10 @@ async function startServer() {
     res.json(rows[0]);
   }));
 
-  // ---------- Documents ----------
+  //  Documents 
+
   // Le chemin du fichier n'est jamais renvoyé tant que le document est « a_completer »
+
   api.get("/documents", route(async (req, res) => {
     const type = parseListe(req.query.type, TYPES_DOC, "type");
     const { rows } = await pool.query(`
@@ -396,7 +471,7 @@ async function startServer() {
     res.json(rows);
   }));
 
-  // ---------- Tout le portfolio en une réponse (utilisé par public/index.html) ----------
+  // Tout le portfolio en une réponse (utilisé par public/index.html) 
   api.get("/portfolio", route(async (req, res) => {
     const q = (sql) => pool.query(sql).then((r) => r.rows);
     const [competences, apprentissages, semestres, modules, volumes, notes, technologies, projets,
@@ -439,19 +514,23 @@ async function startServer() {
   }));
 
   // Route /api inconnue
+
   api.use((req, res) => res.status(404).json({ error: "Route non trouvée" }));
 
   app.use("/api", api);
 
   // Page inconnue
+
   app.use((req, res) => res.status(404).type("text/plain").send("Page non trouvée"));
 
   // Gestionnaire d'erreurs : 4xx explicites, 500 pour le reste
+
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     const status = err instanceof ErreurHttp ? err.status : 500;
     if (status === 500) console.error(err);
-    res.status(status).json({ error: status === 500 ? "Erreur serveur" : err.message });
+    const detail = status === 500 && process.env.NODE_ENV !== "production" ? { detail: err.message } : {};
+    res.status(status).json({ error: status === 500 ? "Erreur serveur" : err.message, ...detail });
   });
 
   const serveur = app.listen(PORT, () => {
