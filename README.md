@@ -53,16 +53,17 @@ Un site avec un serveur et une base de données ne peut pas être publié sur Gi
 - `serveur/` : contrôleur Express (`server.js`)
 - `public/` : le site (`index.html`, `competences.html`, dossier `img/`)
 - `donnees/` : schéma SQL, données et dictionnaire
-- `preuves/` : images de preuve des apprentissages critiques
+- `preuves/` : images de preuve des apprentissages critiques et les autres projets en lien avec ma formation . 
 - `maquette/` : maquettes du site et leurs évolutions
-- `documents/` : documents publics téléchargeables depuis le site
+- `documents/` : mon cv , ma lettre de motivation et autres.
 - `prive/` : documents personnels (CV complet, lettre de motivation), jamais publiés (voir `.gitignore`)
 - `architecture/` : architecture générale (`ARCHITECTURE.md`)
-- `choix_des_donnees.md` : choix des données
+- `choix_des_donnees.md` : choix des données ( sql obligatoire )
 - `AVANCEMENT.md` : journal de bord et planning suivi au fil du projet
 
 ## Difficultés et limites connues
 
+- 
 - Le temps de travail et la construction de ma maquette, qui change tout le temps.
 - Notes, statuts de validation des semestres et niveaux des technologies restent à saisir dans `donnees/donnees.sql` (voir `donnees/DICTIONNAIRE.md`) : les graphiques correspondants sont vides tant que ce n'est pas fait.
 - Les images de preuve (`preuves/`) et la photo (`public/img/photo.jpg`) restent à déposer.
