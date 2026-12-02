@@ -503,3 +503,15 @@ INSERT INTO DOCUMENT (id, titre, type, date, fichier, statut) VALUES
 -- Remise à niveau des séquences après insertions explicites ----
 SELECT setval(pg_get_serial_sequence('activite_pedagogique','num'), (SELECT MAX(num) FROM ACTIVITE_PEDAGOGIQUE));
 SELECT setval(pg_get_serial_sequence('preuve','id_preuve'), (SELECT MAX(id_preuve) FROM PREUVE));
+
+-- Quiz et puzzle sur Tshazly (affichés par public/index (3).html via GET /api/quiz) ----
+-- options : liste JSON ; reponse : index (à partir de 0) de la bonne option, ou mot attendu pour le puzzle (options NULL)
+INSERT INTO quiz (question, options, reponse) VALUES
+('Dans quel BUT Tshazly étudie-t-il ?',        '["BUT Science des Données","BUT Informatique","BUT GEA"]', '0'),
+('Quel est son parcours ?',                    '["VCOD","FA","EMS"]', '0'),
+('Quel âge a-t-il ?',                          '["21 ans","18 ans","25 ans"]', '0'),
+('Quel sport pratique-t-il en amateur ?',      '["Le football","Le basket","Le tennis"]', '0'),
+('Quels types de données l’intéressent ?',     '["Données publiques, secteur social","Finance de marché","Aéronautique"]', '0'),
+('Puzzle : remets les lettres dans l’ordre → ONHTYP (un outil de data)', NULL, 'python');
+
+SELECT setval(pg_get_serial_sequence('quiz','id'), (SELECT MAX(id) FROM quiz));
