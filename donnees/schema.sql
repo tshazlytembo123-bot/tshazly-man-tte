@@ -81,6 +81,13 @@ CREATE TABLE NOTE (
     statut             TEXT NOT NULL DEFAULT 'ok' CHECK (statut IN ('ok','a_valider','a_completer'))
 );
 
+CREATE TABLE quiz (
+  id SERIAL PRIMARY KEY,
+  question TEXT NOT NULL,
+  options JSONB,          -- NULL pour un puzzle
+  reponse TEXT NOT NULL   -- index de la bonne option, ou mot attendu
+);
+
 -- 3. Portfolio -----------------------------------------------
 
 CREATE TABLE TECHNOLOGIE (
